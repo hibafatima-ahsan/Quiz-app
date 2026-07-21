@@ -17,7 +17,7 @@ class Quiz:
         self.player_name = player_name
         self.category = category
 
-        # Copy the list so original data isn't modified
+        # Copy questions so original list is not modified
         self.questions = questions[:]
 
         self.score = 0
@@ -27,7 +27,7 @@ class Quiz:
         # Store incorrect questions
         self.incorrect_questions = []
 
-        # Randomize question order
+        # Shuffle questions
         random.shuffle(self.questions)
 
     # -------------------------------------
@@ -53,28 +53,31 @@ class Quiz:
 
             if question.check_answer(user_answer):
 
-                print("Correct!\n")
+                print("\nCorrect!")
 
                 self.score += 1
                 self.correct_answers += 1
 
             else:
 
-                print("Wrong!")
-
-                print(
-                    f"Correct Answer: {question.get_correct_option()}"
-                )
+                print("\nWrong!")
+                print(f"Correct Answer: {question.get_correct_option()}")
 
                 question.show_explanation()
 
                 self.wrong_answers += 1
-
                 self.incorrect_questions.append(question)
 
             question_number += 1
 
+        # Show Result
         self.show_result()
+
+        # Ask user to view leaderboard
+        choice = input("\nView Leaderboard? (Y/N): ").strip().upper()
+
+        if choice == "Y":
+            self.view_leaderboard()
 
     # -------------------------------------
     # Validate User Input
@@ -84,14 +87,12 @@ class Quiz:
 
         while True:
 
-            answer = input("\nEnter your answer (A/B/C/D): ")
-
-            answer = answer.strip().upper()
+            answer = input("\nEnter your answer (A/B/C/D): ").strip().upper()
 
             if answer in ["A", "B", "C", "D"]:
                 return answer
 
-            print("Invalid choice! Enter only A, B, C or D.")
+            print("Invalid choice! Please enter A, B, C or D.")
 
     # -------------------------------------
     # Calculate Percentage
@@ -111,54 +112,92 @@ class Quiz:
 
         if percentage >= 90:
             return "A+"
-
         elif percentage >= 80:
             return "A"
-
         elif percentage >= 70:
             return "B"
-
         elif percentage >= 60:
             return "C"
-
         elif percentage >= 50:
             return "D"
-
-        return "F"
+        else:
+            return "F"
 
     # -------------------------------------
-    # Display Final Result
+    # Display Result
     # -------------------------------------
 
     def show_result(self):
 
         percentage = self.calculate_percentage()
-
         grade = self.calculate_grade()
 
         print("\n")
         print("=" * 60)
-        print("              QUIZ RESULT")
+        print("               QUIZ RESULT")
         print("=" * 60)
 
-        print(f"Player Name      : {self.player_name}")
-        print(f"Category         : {self.category}")
-
-        print(f"Total Questions  : {len(self.questions)}")
-
-        print(f"Correct Answers  : {self.correct_answers}")
-
-        print(f"Wrong Answers    : {self.wrong_answers}")
-
-        print(f"Final Score      : {self.score}")
-
-        print(f"Percentage       : {percentage:.2f}%")
-
-        print(f"Grade            : {grade}")
+        print(f"Player Name     : {self.player_name}")
+        print(f"Category        : {self.category}")
+        print(f"Total Questions : {len(self.questions)}")
+        print(f"Correct Answers : {self.correct_answers}")
+        print(f"Wrong Answers   : {self.wrong_answers}")
+        print(f"Final Score     : {self.score}")
+        print(f"Percentage      : {percentage:.2f}%")
+        print(f"Grade           : {grade}")
 
         print("=" * 60)
 
         self.review_wrong_answers()
+
+        self.save_score()
+
+        print("\nYour score has been saved successfully!")
+
+    # -------------------------------------
+    # Save Score
+    # -------------------------------------
+
+    def save_score(self):
+
+        with open("leaderboard.txt", "a") as file:
+
+            file.write(
+                f"{self.player_name} | "
+                f"{self.category} | "
+                f"{self.score}/{len(self.questions)} | "
+                f"{self.calculate_percentage():.2f}% | "
+                f"{self.calculate_grade()}\n"
+            )
+
+    # -------------------------------------
+    # View Leaderboard
+    # -------------------------------------
+
+    def view_leaderboard(self):
+
+        print("\n")
+        print("=" * 60)
+        print("              LEADERBOARD")
+        print("=" * 60)
+
+        try:
+
+            with open("leaderboard.txt", "r") as file:
+
+                data = file.readlines()
+
+                if not data:
+                    print("No scores available.")
+
+                else:
+
+                    for line in data:
+                        print(line.strip())
+
+        except FileNotFoundError:
+
+            print("Leaderboard file not found.")
 
     # -------------------------------------
     # Review Wrong Questions
@@ -174,15 +213,11 @@ class Quiz:
             return
 
         print("\nReview Incorrect Questions")
-
         print("-" * 60)
 
         for index, question in enumerate(self.incorrect_questions, start=1):
 
             print(f"\n{index}. {question.question}")
-
-            print(
-                f"Correct Answer : {question.get_correct_option()}"
-            )
+            print(f"Correct Answer : {question.get_correct_option()}")
 
             question.show_explanation()
