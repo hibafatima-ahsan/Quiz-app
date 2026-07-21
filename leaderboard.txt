@@ -1,0 +1,4 @@
+AYELA | Python Basics | 9/10 | 90.00% | A+
+AYELA | OOP | 8/10 | 80.00% | A
+AYELA | Python Basics | 0/10 | 0.00% | F
+hiba | Python Basics | 9/10 | 90.00% | A+
